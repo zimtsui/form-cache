@@ -1,22 +1,19 @@
 import type { FileCache } from './file-cache.ts';
 import { BlobCache } from './blob-cache.ts';
-import { LocalBlobCache } from './local-blob-cache.ts';
 
 
 
-export namespace LocalFileCache {
+export namespace BlobFileCache {
 
-    export function create(tempDirPath: string): FileCache {
-        const localBlobCache = LocalBlobCache.create(tempDirPath);
-
+    export function create(blobCache: BlobCache): FileCache {
         return async ({
             stream,
             fileName,
             mimeType,
             signal,
         }: FileCache.Params) => {
-            const image = await localBlobCache({ stream, mimeType, signal });
-            return new LocalFileCache.Image(image, fileName);
+            const image = await blobCache({ stream, mimeType, signal });
+            return new BlobFileCache.Image(image, fileName);
         };
     }
 
