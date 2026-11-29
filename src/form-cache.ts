@@ -12,8 +12,8 @@ import { MIMEType, TextDecoder } from 'node:util';
  * @throws {@link RequestRangeError}
  * @throws {@link RequestSyntaxError}
  * @throws {@link RequestTypeError}
- * @throws {@link TypeError} Invalid request `Content-Type` header.
- * @throws {@link SyntaxError} Unsupported charset for a multipart text field.
+ * @throws {@link TypeError}
+ * @throws {@link SyntaxError}
  */
 export interface FormCache {
     (params: FormCache.Params): Promise<FormCache.Form>;
