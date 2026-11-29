@@ -35,12 +35,13 @@ export namespace FormCache {
             const entryStream = parse(new MIMEType(contentType), bodyReadableStream, { signal });
             for await (const { name, filename, contentType: entryType, chunks } of entryStream) {
                 if (filename !== undefined) {
-                    const file = ads.use(await fileCache({
+                    const fileImage = ads.use(await fileCache({
                         stream: chunks,
                         fileName: filename,
                         mimeType: entryType ?? new MIMEType('text/plain'),
                         signal,
                     }));
+                    const file = await fileImage.retrieve();
                     entries.push([name, file]);
                 } else {
                     const charset = entryType?.params.get('charset') ?? 'utf-8';

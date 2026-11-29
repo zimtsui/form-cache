@@ -2,7 +2,7 @@ import type { MIMEType } from 'node:util';
 
 
 export interface BlobCache {
-    (params: BlobCache.Params): Promise<BlobCache.Blob>;
+    (params: BlobCache.Params): Promise<BlobCache.Image>;
 }
 
 export namespace BlobCache {
@@ -12,5 +12,8 @@ export namespace BlobCache {
         signal?: AbortSignal;
     }
 
-    export interface Blob extends globalThis.Blob, AsyncDisposable {}
+    export interface Image extends AsyncDisposable {
+        retrieve(): Promise<Blob>;
+    }
+
 }

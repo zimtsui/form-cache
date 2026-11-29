@@ -3,7 +3,8 @@
   "version": "0.0.4",
   "exports": {
     ".": "./build/exports.js",
-    "./local": "./build/local.exports.js"
+    "./local": "./build/local.exports.js",
+    "./aliyun": "./build/aliyun-blob-cache.js"
   },
   "description": "",
   "type": "module",
@@ -29,6 +30,8 @@
     "@zimtsui/form-stream": "^0.0.8"
   },
   "peerDependencies": {
-    "undici": "^8.13.1"
+    "@types/ali-oss": "^6.23.5",
+    "ali-oss": "^6.23.0",
+    "undici": "^8.14.0"
   }
 }

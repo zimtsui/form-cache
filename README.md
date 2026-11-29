@@ -6,6 +6,10 @@
 
 -   GNU Core Utilities
 
+### Aliyun Blob Cache
+
+-   rclone
+
 ## Compromises
 
 -   Only ASCII is supported for `multipart/form-data` form charset. Refer to [`@zimtsui/form-stream`](https://github.com/zimtsui/form-stream) for all compromises about `multipart/form-data` parsing.

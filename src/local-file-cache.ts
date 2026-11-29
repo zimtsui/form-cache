@@ -15,30 +15,28 @@ export namespace LocalFileCache {
             mimeType,
             signal,
         }: FileCache.Params) => {
-            await using ads = new AsyncDisposableStack();
-            const blob = await localBlobCache({ stream, mimeType, signal });
-            ads.use(blob);
-            return new LocalFileCache.File(ads, blob, fileName);
+            const image = await localBlobCache({ stream, mimeType, signal });
+            return new LocalFileCache.Image(image, fileName);
         };
     }
 
-    export class File extends globalThis.File implements FileCache.File {
-        protected ads: AsyncDisposableStack;
+    export class Image implements FileCache.Image {
 
         /**
-         * @param blob Ownership transferred
+         * @param blobImage Ownership transferred
          */
         public constructor(
-            ads: AsyncDisposableStack,
-            protected blob: BlobCache.Blob,
-            fileName: string,
-        ) {
-            super([blob], fileName, { type: blob.type });
-            this.ads = ads.move();
+            protected blobImage: BlobCache.Image,
+            protected fileName: string,
+        ) {}
+
+        public async retrieve(): Promise<File> {
+            const blob = await this.blobImage.retrieve();
+            return new File([blob], this.fileName, { type: blob.type });
         }
 
         public async [Symbol.asyncDispose](): Promise<void> {
-            await this.ads.disposeAsync();
+            await this.blobImage[Symbol.asyncDispose]();
         }
     }
 

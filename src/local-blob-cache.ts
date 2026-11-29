@@ -20,19 +20,22 @@ export namespace LocalBlobCache {
             ads.defer(() => unlinkSync(tempFilePath));
             await using fd = await open(tempFilePath, 'w');
             await stream.pipeTo(Writable.toWeb(fd.createWriteStream()), { signal });
-            return new LocalBlobCache.Blob(ads, await openAsBlob(tempFilePath, { type: mimeType?.toString() }));
+            return new LocalBlobCache.Image(ads, await openAsBlob(tempFilePath, { type: mimeType?.toString() }));
         };
     }
 
-    export class Blob extends globalThis.Blob implements BlobCache.Blob {
+    export class Image implements BlobCache.Image {
         protected ads: AsyncDisposableStack;
 
         public constructor(
             ads: AsyncDisposableStack,
-            blob: globalThis.Blob,
+            protected blob: Blob,
         ) {
-            super([blob], { type: blob.type });
             this.ads = ads.move();
+        }
+
+        public async retrieve(): Promise<Blob> {
+            return this.blob;
         }
 
         public async [Symbol.asyncDispose](): Promise<void> {

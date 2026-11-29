@@ -2,7 +2,7 @@ import { BlobCache } from './blob-cache.ts';
 
 
 export interface FileCache {
-    (params: FileCache.Params): Promise<FileCache.File>;
+    (params: FileCache.Params): Promise<FileCache.Image>;
 }
 
 export namespace FileCache {
@@ -10,5 +10,8 @@ export namespace FileCache {
         fileName: string;
     }
 
-    export interface File extends globalThis.File, AsyncDisposable {}
+    export interface Image extends AsyncDisposable {
+        retrieve(): Promise<File>;
+    }
+
 }
