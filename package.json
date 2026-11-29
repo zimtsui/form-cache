@@ -3,8 +3,7 @@
   "version": "0.0.4",
   "exports": {
     ".": "./build/exports.js",
-    "./local": "./build/local.exports.js",
-    "./aliyun": "./build/aliyun-blob-cache.js"
+    "./local": "./build/local.exports.js"
   },
   "description": "",
   "type": "module",
