@@ -14,6 +14,7 @@ import { MIMEType, TextDecoder } from 'node:util';
  * @throws {@link RequestTypeError}
  * @throws {@link TypeError}
  * @throws {@link SyntaxError}
+ * @throws {@link FormCache.EntryCountError}
  */
 export interface FormCache {
     (params: FormCache.Params): Promise<FormCache.Form>;
@@ -21,10 +22,21 @@ export interface FormCache {
 export namespace FormCache {
     export interface Options {
         maxTextEntrySizeByte?: number;
+        maxTextEntryCount?: number;
+        maxFileEntrySizeByte?: number;
+        maxFileEntryCount?: number;
         fileCache: FileCache;
     }
 
-    export function create({ fileCache, maxTextEntrySizeByte = 1024 * 1024 }: FormCache.Options): FormCache {
+    export class EntryCountError extends RangeError {}
+
+    export function create({
+        fileCache,
+        maxTextEntrySizeByte = 1024 * 1024,
+        maxTextEntryCount = 100,
+        maxFileEntrySizeByte = 1024 * 1024 * 1024,
+        maxFileEntryCount = 100,
+    }: FormCache.Options): FormCache {
         return async ({
             bodyReadableStream,
             contentType,
@@ -33,10 +45,14 @@ export namespace FormCache {
             await using ads = new AsyncDisposableStack();
             const entries: [string, Undici.FormDataEntryValue][] = [];
             const entryStream = parse(new MIMEType(contentType), bodyReadableStream, { signal });
+            let textEntryCount = 0;
+            let fileEntryCount = 0;
             for await (const { name, filename, contentType: entryType, chunks } of entryStream) {
                 if (filename !== undefined) {
+                    if (++fileEntryCount <= maxFileEntryCount) {} else
+                        throw new EntryCountError(`File entry count is required to be at most ${maxFileEntryCount}.`);
                     const fileImage = ads.use(await fileCache({
-                        stream: chunks,
+                        stream: chunks.pipeThrough(meter(maxFileEntrySizeByte)),
                         fileName: filename,
                         mimeType: entryType ?? new MIMEType('text/plain'),
                         signal,
@@ -44,6 +60,8 @@ export namespace FormCache {
                     const file = await fileImage.retrieve();
                     entries.push([name, file]);
                 } else {
+                    if (++textEntryCount <= maxTextEntryCount) {} else
+                        throw new EntryCountError(`Text entry count is required to be at most ${maxTextEntryCount}.`);
                     const charset = entryType?.params.get('charset') ?? 'utf-8';
                     const decoder = (() => {
                         try {

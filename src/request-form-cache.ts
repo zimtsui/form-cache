@@ -12,6 +12,7 @@ import { FormCache } from './form-cache.ts';
  * @throws {@link RequestTypeError}
  * @throws {@link TypeError}
  * @throws {@link SyntaxError}
+ * @throws {@link FormCache.EntryCountError}
  */
 export interface RequestFormCache {
     (request: Undici.Request): Promise<FormCache.Form>;
