@@ -26,11 +26,10 @@
   },
   "dependencies": {
     "@types/node": "^26.6.11",
-    "@zimtsui/form-stream": "^0.0.8"
+    "@zimtsui/form-stream": "^0.0.11"
   },
   "peerDependencies": {
     "@types/ali-oss": "^6.23.5",
-    "ali-oss": "^6.23.0",
-    "undici": "^8.14.0"
+    "ali-oss": "^6.23.0"
   }
 }

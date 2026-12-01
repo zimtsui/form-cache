@@ -10,7 +10,7 @@ export namespace FileCache {
         fileName: string;
     }
 
-    export interface Image extends AsyncDisposable {
+    export interface Image extends BlobCache.Image, AsyncDisposable {
         retrieve(): Promise<File>;
     }
 

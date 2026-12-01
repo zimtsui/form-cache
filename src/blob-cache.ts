@@ -7,7 +7,7 @@ export interface BlobCache {
 
 export namespace BlobCache {
     export interface Params {
-        stream: ReadableStream<Uint8Array>;
+        stream: ReadableStream<Uint8Array<ArrayBuffer>>;
         mimeType?: MIMEType;
         signal?: AbortSignal;
     }

@@ -3,12 +3,12 @@ import { BlobCache } from './blob-cache.ts';
 
 
 
-export namespace LocalStreamCache {
+export namespace BlobStreamCache {
 
     export function create(blobCache: BlobCache): StreamCache {
         return async (stream, signal) => {
             const blobImage = await blobCache({ stream, signal });
-            return new LocalStreamCache.Image(blobImage);
+            return new BlobStreamCache.Image(blobImage);
         };
     }
 
@@ -21,7 +21,7 @@ export namespace LocalStreamCache {
             protected blobImage: BlobCache.Image,
         ) {}
 
-        public async retrieve(): Promise<ReadableStream<Uint8Array>> {
+        public async retrieve(): Promise<ReadableStream<Uint8Array<ArrayBuffer>>> {
             const blob = await this.blobImage.retrieve();
             return blob.stream();
         }
